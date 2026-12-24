@@ -92,6 +92,12 @@
   <main class="tree-view-wrapper">
     <svg id="tree-canvas-svg"></svg>
 
+    <!-- 2B | 3B görünüm geçişi -->
+    <nav class="view-switch" aria-label="Görünüm">
+      <a href="index.html" aria-current="page" onclick="event.preventDefault()">2B</a>
+      <a id="view-3d-link" href="3b.html">3B</a>
+    </nav>
+
     <!-- Floating Zoom & Pan Control Bar -->
     <div class="tree-controls-bar">
       <button class="control-btn" title="Yakınlaştır (+)" onclick="TreeEngine.zoomIn()">+</button>

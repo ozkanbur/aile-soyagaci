@@ -61,6 +61,38 @@
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
 }
 
+/* 2B | 3B görünüm geçişi */
+.view-switch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-controls);
+  display: flex;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--bg-glass);
+  border: 1px solid var(--gold-border);
+  box-shadow: var(--shadow-md);
+}
+
+.view-switch a {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  height: 38px;
+  border-radius: 99px;
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.view-switch a[aria-current] {
+  background: var(--gold-gradient);
+  color: var(--text-inverse);
+}
+
 /* Floating Zoom & Pan Control Bar */
 .tree-controls-bar {
   position: absolute;

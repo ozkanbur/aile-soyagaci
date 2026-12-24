@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3B Soyağacı</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tree3d.css">
+</head>
+<body>
+
+<canvas id="c" aria-label="Aile ağacı, sürükleyerek döndürün"></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="tags"></div>
+<div class="top">
+  <div><h1 id="baslik">Aile Soyağacı</h1><nav class="view-switch" aria-label="Görünüm"><a id="to2b" href="index.html">2B</a><a href="3b.html" aria-current="page">3B</a></nav></div>
+  <div class="tools"><button id="ara" aria-expanded="false">Ara</button><button id="gece" aria-pressed="false">Gece</button></div>
+</div>
+<div id="find" hidden><input id="q" type="search" placeholder="Ad, soyad ya da lakap" aria-label="İsim ara" autocomplete="off"><div id="hits"></div><label id="rootbox" hidden>Hangi ailenin ağacı?<select id="roots"></select></label></div>
+
+<p id="say" class="hush" aria-live="polite"></p>
+<section id="time" aria-label="Zaman çubuğu">
+  <button id="play" class="main" aria-label="Hikâyeyi başlat"></button>
+  <input id="range" type="range" min="0" max="1" value="1" step="1" aria-label="Yıl">
+  <div><div id="yr"></div><div id="cnt"></div></div>
+  <p><span><i></i>Yaşayan</span><span><i class="g"></i>Vefat etmiş</span><span id="guess" hidden>Tarihi girilmemiş kişiler yaklaşık yılda görünür</span></p>
+</section>
+<aside id="sheet" hidden></aside>
+<div id="fail" role="status">Ağaç hazırlanıyor…</div>
+
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <script>
+    // Kütüphane ya da veri gelmezse ziyaretçi boş ekranla kalmasın
+    setTimeout(function () {
+      if (!window.ready) document.getElementById('fail').innerHTML = '3B görünüm açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin.<br><a href="index.html">2B görünüme dön</a>';
+    }, 30000);
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/kinship.js"></script>
+  <script src="js/tree3d-textures.js"></script>
+  <script type="module" src="js/tree3d.js"></script>
+</body>
+</html>

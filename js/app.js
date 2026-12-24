@@ -17,6 +17,9 @@ const App = {
   currentCenterPersonId: null,
 
   async init() {
+    // 3B görünümden "2B'de aç" ile gelindiyse o kişiyi merkeze al
+    this.requestedPersonId = new URLSearchParams(window.location.search).get('kisi');
+
     console.log(`🚀 Initializing ${CONFIG.APP_NAME} (${CONFIG.APP_VERSION})`);
 
     // 1. Setup UI Titles from Config
@@ -57,6 +60,11 @@ const App = {
 
     // 5. Register Data Change Listener
     Database.onDataChange((people, rels) => {
+      if (this.requestedPersonId && people && people[this.requestedPersonId]) {
+        TreeEngine.revealPerson(this.requestedPersonId, people, rels);
+        this.currentCenterPersonId = this.requestedPersonId;
+        this.requestedPersonId = null;
+      }
       this.updateHeaderStats(people, rels);
       // Veri güncellenince görünüm sıçramasın (ilk çizim hariç)
       this.renderTree({ keepView: TreeEngine.hasRendered });
@@ -211,6 +219,7 @@ const App = {
             <button class="btn btn-primary btn-sm" onclick="App.setCenterPerson('${person.id}'); Modal.close('#person-detail-modal');">
               🎯 Merkeze Al
             </button>
+            <a class="btn btn-secondary btn-sm" href="3b.html?kisi=${encodeURIComponent(person.id)}">🌳 3B’de Gör</a>
             ${Auth.isAdmin() ? `
               <button class="btn btn-secondary btn-sm" onclick="Modal.close('#person-detail-modal'); Admin.openEditPersonModal('${person.id}');">
                 ✏️ Düzenle

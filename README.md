@@ -162,3 +162,9 @@ Yönetici panelindeki **🖨 Soyağacını Yazdır** butonuna bastığınızda d
 
 ## ⚙️ Lisans & Telif
 Bu proje açık kaynaklı olup, aile arşivinizi korumak ve nesiller boyu yaşatmak amacıyla geliştirilmiştir.
+
+## 🌳 3B Görünüm
+
+Ana ekrandaki **2B | 3B** düğmesi `3b.html` sayfasını açar. Aynı aile verisi gerçekçi bir ağaç olarak çizilir: gövde kök çift, kalın dallar çocukları, ince dallar torunlardır. Yeni eklenen kişiler sayfa yenilenince ağaçta görünür.
+
+- Ağaç dokuları: [ez-tree](https://github.com/dgreenheck/ez-tree) (MIT). Işık haritası: [@pmndrs/assets](https://github.com/pmndrs/assets) (CC0). 3B kütüphanesi: three.js (MIT).
