@@ -89,8 +89,7 @@ const Utils = {
   normalizeTr(text) {
     if (!text) return '';
     return text
-      .replace(/İ/g, 'i')
-      .replace(/I/g, 'ı')
+      .replace(/[İIı]/g, 'i') // I, İ, ı ve i aramada aynı harf sayılır
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');

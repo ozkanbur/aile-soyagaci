@@ -16,9 +16,11 @@ const TreeEngine = {
   isDragging: false,
   dragStart: { x: 0, y: 0 },
 
-  // Touch gesture tracking
-  touchStartDist: 0,
-  touchStartScale: 1,
+  // Sürükleme / iki parmak hareketi takibi
+  DRAG_THRESHOLD: 8,
+  dragOrigin: { x: 0, y: 0 },
+  didDrag: false,
+  pinch: null,
 
   // Dal katlama durumu
   collapsed: new Set(),
@@ -131,23 +133,30 @@ const TreeEngine = {
   bindEvents() {
     if (!this.svgEl) return;
 
-    // Mouse Pan Events
+    // Mouse Pan Events (kartların üzerinden de sürüklenebilir)
     this.svgEl.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.person-card') || e.target.closest('.control-btn')) return;
-      this.isDragging = true;
-      this.dragStart = { x: e.clientX - this.panX, y: e.clientY - this.panY };
+      if (e.button !== 0) return;
+      this.startDrag(e.clientX, e.clientY);
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (!this.isDragging) return;
-      this.panX = e.clientX - this.dragStart.x;
-      this.panY = e.clientY - this.dragStart.y;
-      this.updateTransform();
+      this.moveDrag(e.clientX, e.clientY);
     });
 
     window.addEventListener('mouseup', () => {
       this.isDragging = false;
     });
+
+    // Tarayıcının kendi resim sürüklemesi ağacı kaydırmayı bozmasın
+    this.svgEl.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Sürükleme sonrası oluşan tıklama kartı açmasın
+    this.svgEl.addEventListener('click', (e) => {
+      if (!this.didDrag) return;
+      this.didDrag = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
 
     // Mouse Wheel Zoom Event
     this.svgEl.addEventListener('wheel', (e) => {
@@ -159,54 +168,77 @@ const TreeEngine = {
     // Touch Pinch & Drag Events for Android / Mobile
     this.svgEl.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
-        if (e.target.closest('.person-card')) return;
-        this.isDragging = true;
-        this.dragStart = { x: e.touches[0].clientX - this.panX, y: e.touches[0].clientY - this.panY };
+        this.startDrag(e.touches[0].clientX, e.touches[0].clientY);
       } else if (e.touches.length === 2) {
         this.isDragging = false;
-        this.touchStartDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        this.touchStartScale = this.zoomScale;
+        this.didDrag = true;
+        this.pinch = this.readPinch(e.touches);
       }
-    });
+    }, { passive: true });
 
     this.svgEl.addEventListener('touchmove', (e) => {
-      if (this.isDragging && e.touches.length === 1) {
-        this.panX = e.touches[0].clientX - this.dragStart.x;
-        this.panY = e.touches[0].clientY - this.dragStart.y;
-        this.updateTransform();
-      } else if (e.touches.length === 2) {
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        if (this.touchStartDist > 0) {
-          const factor = dist / this.touchStartDist;
-          this.zoomScale = Math.min(Math.max(0.4, this.touchStartScale * factor), 2.5);
-          this.updateTransform();
-        }
+      if (e.touches.length === 1) {
+        this.moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      } else if (e.touches.length === 2 && this.pinch) {
+        const now = this.readPinch(e.touches);
+        // İki parmağın ortası hem kaydırır hem yakınlaştırmanın merkezi olur
+        this.panX += now.x - this.pinch.x;
+        this.panY += now.y - this.pinch.y;
+        this.zoom(now.dist / this.pinch.dist, now.x, now.y);
+        this.pinch = now;
       }
-    });
+      if (this.didDrag && e.cancelable) e.preventDefault();
+    }, { passive: false });
 
-    this.svgEl.addEventListener('touchend', () => {
+    const endTouch = (e) => {
+      this.pinch = null;
       this.isDragging = false;
-      this.touchStartDist = 0;
-    });
+      // Yakınlaştırmadan sonra ekranda kalan tek parmakla kaydırmaya devam et
+      if (e.touches.length === 1) {
+        this.startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        this.didDrag = true;
+      }
+    };
+    this.svgEl.addEventListener('touchend', endTouch);
+    this.svgEl.addEventListener('touchcancel', endTouch);
   },
 
-  zoom(factor, mouseX, mouseY) {
+  startDrag(x, y) {
+    this.isDragging = true;
+    this.didDrag = false;
+    this.dragOrigin = { x, y };
+    this.dragStart = { x: x - this.panX, y: y - this.panY };
+  },
+
+  moveDrag(x, y) {
+    if (!this.isDragging) return;
+    // Küçük titremeler dokunma sayılır, sürükleme sayılmaz
+    if (!this.didDrag && Math.hypot(x - this.dragOrigin.x, y - this.dragOrigin.y) < this.DRAG_THRESHOLD) return;
+    this.didDrag = true;
+    this.panX = x - this.dragStart.x;
+    this.panY = y - this.dragStart.y;
+    this.updateTransform();
+  },
+
+  readPinch(touches) {
+    const [a, b] = touches;
+    return {
+      x: (a.clientX + b.clientX) / 2,
+      y: (a.clientY + b.clientY) / 2,
+      dist: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+    };
+  },
+
+  /** Verilen ekran noktasını (yoksa ekranın ortasını) sabit tutarak yakınlaştırır */
+  zoom(factor, clientX, clientY) {
     const newScale = Math.min(Math.max(0.3, this.zoomScale * factor), 2.5);
-    
-    if (mouseX !== undefined && mouseY !== undefined) {
-      const rect = this.svgEl.getBoundingClientRect();
-      const cx = mouseX - rect.left;
-      const cy = mouseY - rect.top;
-      this.panX = cx - (cx - this.panX) * (newScale / this.zoomScale);
-      this.panY = cy - (cy - this.panY) * (newScale / this.zoomScale);
-    }
-    
+    const rect = this.svgEl.getBoundingClientRect();
+    const cx = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+    const cy = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+    const ratio = newScale / this.zoomScale;
+
+    this.panX = cx - (cx - this.panX) * ratio;
+    this.panY = cy - (cy - this.panY) * ratio;
     this.zoomScale = newScale;
     this.updateTransform();
   },
@@ -221,8 +253,8 @@ const TreeEngine = {
 
   recenter() {
     const rect = this.svgEl.getBoundingClientRect();
-    this.panX = rect.width / 2 - 110;
-    this.panY = rect.height / 2 - 150;
+    this.panX = rect.width / 2 - 110 * this.zoomScale;
+    this.panY = rect.height / 2 - 155 * this.zoomScale;
     this.updateTransform();
   },
 

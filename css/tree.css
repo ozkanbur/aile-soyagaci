@@ -20,6 +20,11 @@
   cursor: grab;
 }
 
+/* Kartların üzerinden de sürükleme / iki parmakla yakınlaştırma */
+#tree-canvas-svg * {
+  touch-action: none;
+}
+
 #tree-canvas-svg:active {
   cursor: grabbing;
 }

@@ -47,6 +47,32 @@
   background: rgba(212, 175, 55, 0.15);
 }
 
+/* Yönetici çubuğu dar ekranda yana kaydırılır */
+@media screen and (max-width: 1100px) {
+  .admin-toolbar-title {
+    display: none;
+  }
+
+  .admin-actions-group {
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .admin-actions-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-actions-group .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+}
+
 /* Media Query Rules for Mobile Devices */
 @media screen and (max-width: 768px) {
   .mobile-bottom-nav {
@@ -67,6 +93,36 @@
     display: none; /* Hide header items in favor of mobile bottom nav & compact view */
   }
 
+  /* Alt menüdeki "Ara" ile açılan arama kutusu */
+  .mobile-search-open .header-search {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: 10px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--gold-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-search-open .header-search input {
+    padding: 11px 16px 11px 40px;
+    font-size: 16px; /* 16px altı iOS'ta sayfayı yakınlaştırır */
+  }
+
+  .mobile-search-open .header-search .search-icon {
+    left: 30px;
+  }
+
+  .mobile-search-open #search-results-dropdown {
+    top: 100% !important;
+    left: 16px !important;
+    right: 16px !important;
+    max-height: 45vh !important;
+  }
+
   .tree-view-wrapper {
     top: 60px;
     bottom: 64px;
@@ -81,6 +137,11 @@
     width: 80px;
     height: 80px;
     margin-top: 14px;
+  }
+
+  .person-card.is-center .card-photo-wrapper {
+    width: 80px;
+    height: 80px;
   }
 
   .modal-window {

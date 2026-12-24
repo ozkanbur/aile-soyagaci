@@ -102,6 +102,18 @@
   border: 1px solid rgba(107, 114, 128, 0.4);
 }
 
+/* Merkez kişi şeridi rozetlerin üstüne binmesin */
+.person-card.is-center .card-generation-badge,
+.person-card.is-center .card-status-badge {
+  top: 22px;
+}
+
+.person-card.is-center .card-photo-wrapper {
+  width: 88px;
+  height: 88px;
+  margin-top: 28px;
+}
+
 /* Photo Container with Gold Crest Ring */
 .card-photo-wrapper {
   position: relative;
@@ -131,6 +143,7 @@
 .avatar-fallback {
   width: 100%;
   height: 100%;
+  border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, #253257 0%, #0a1128 100%);
   display: flex;
   flex-direction: column;

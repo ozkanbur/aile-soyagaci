@@ -19,10 +19,29 @@ const Search = {
 
     // Close search results when clicking outside
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.header-search')) {
+      if (!e.target.closest('.header-search') && !e.target.closest('#nav-search-btn')) {
         this.hideResults();
+        this.closeMobile();
       }
     });
+  },
+
+  /** Mobilde alt menüdeki "Ara": arama kutusunu üst menünün altında açar / kapatır */
+  toggleMobile() {
+    if (document.body.classList.contains('mobile-search-open')) {
+      this.hideResults();
+      this.closeMobile();
+      return;
+    }
+    document.body.classList.add('mobile-search-open');
+    if (this.inputEl) {
+      this.inputEl.focus();
+      this.performSearch(this.inputEl.value);
+    }
+  },
+
+  closeMobile() {
+    document.body.classList.remove('mobile-search-open');
   },
 
   performSearch(query) {
@@ -96,7 +115,9 @@ const Search = {
       item.onclick = () => {
         App.setCenterPerson(person.id);
         this.hideResults();
+        this.closeMobile();
         this.inputEl.value = '';
+        this.inputEl.blur();
       };
 
       this.resultsEl.appendChild(item);
