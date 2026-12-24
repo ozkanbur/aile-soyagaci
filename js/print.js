@@ -14,7 +14,9 @@ const PrintManager = {
   isPrepared: false,
 
   init() {
-    window.addEventListener('beforeprint', () => this.prepare());
+    window.addEventListener('beforeprint', () => {
+      if (!document.body.classList.contains('is-printing-book')) this.prepare();
+    });
     window.addEventListener('afterprint', () => this.cleanup());
   },
 
@@ -336,9 +338,12 @@ const PrintManager = {
   },
 
   cleanup() {
-    document.body.classList.remove('is-printing');
+    document.body.classList.remove('is-printing', 'is-printing-book');
     const root = document.getElementById('print-root');
-    if (root) root.innerHTML = '';
+    if (root) {
+      root.innerHTML = '';
+      root.className = '';
+    }
     this.isPrepared = false;
   }
 };

@@ -84,7 +84,7 @@
       <button class="btn btn-secondary btn-sm" onclick="Admin.openRelationshipModal()">🔗 İlişki Yönetimi</button>
       <button class="btn btn-secondary btn-sm" onclick="Admin.openDataCheckModal()">🩺 Veri Kontrolü</button>
       <button class="btn btn-secondary btn-sm" onclick="Modal.open('#backup-modal')">💾 Veri Yedeği</button>
-      <button class="btn btn-secondary btn-sm" onclick="PrintManager.triggerPrint()">🖨 Soyağacını Yazdır</button>
+      <button class="btn btn-secondary btn-sm" onclick="PrintBook.openDialog()">🖨 Soyağacını Yazdır</button>
     </div>
   </div>
 
@@ -399,6 +399,46 @@
     </div>
   </div>
 
+  <!-- MODAL 8: YAZDIRMA SEÇENEKLERİ -->
+  <div id="print-modal" class="modal-backdrop">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">🖨 Nasıl Yazdıralım?</div>
+        <button class="modal-close-btn" aria-label="Kapat" onclick="Modal.close('#print-modal')">&times;</button>
+      </div>
+      <div class="modal-body" onchange="PrintBook.updateDialog()">
+        <div class="print-options">
+          <label class="print-option"><input type="radio" name="print-mode" value="overview" checked>
+            <span><b>Genel bakış</b><small>Bütün aile tek sayfada, duvara asmak için</small></span></label>
+          <label class="print-option"><input type="radio" name="print-mode" value="book">
+            <span><b>Aile kitapçığı</b><small>Genel bakış ve her kardeş için fotoğraflı bir aile sayfası</small></span></label>
+          <label class="print-option"><input type="radio" name="print-mode" value="family">
+            <span><b>Tek aile</b><small>Seçtiğiniz kişinin eşi, çocukları ve torunları</small></span></label>
+          <label class="print-option"><input type="radio" name="print-mode" value="screen">
+            <span><b>Ekrandaki görünüm</b><small>Ağacın şu anki hali, küçük dallar için</small></span></label>
+        </div>
+        <div class="form-group" id="print-root-row">
+          <label class="form-label" for="print-root-select">Ağacın kökü</label>
+          <select id="print-root-select" class="form-control"></select>
+        </div>
+        <div class="form-group" id="print-family-row">
+          <label class="form-label" for="print-family-select">Kimin ailesi?</label>
+          <select id="print-family-select" class="form-control"></select>
+        </div>
+        <div class="print-paper" id="print-paper-row">
+          <span class="form-label">Kâğıt</span>
+          <label><input type="radio" name="print-paper" value="A4" checked> A4</label>
+          <label><input type="radio" name="print-paper" value="A3"> A3</label>
+        </div>
+        <div id="print-info" style="font-size: 13px; color: var(--text-muted);"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="Modal.close('#print-modal')">İptal</button>
+        <button type="button" class="btn btn-primary" onclick="PrintBook.start()">Yazdır</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container"></div>
 
   <!-- FIREBASE SDK SCRIPTS (Loaded via official Firebase CDN v8/v9 compat API) -->
@@ -420,6 +460,7 @@
   <script src="js/admin.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/print.js"></script>
+  <script src="js/print-book.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

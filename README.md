@@ -150,7 +150,13 @@ Fotoğrafları veritabanını şişirmemek için doğrudan bağlantı veya Googl
 ---
 
 ## 📄 Yazdırma & Çerçeve
-Yönetici panelindeki **🖨 Soyağacını Yazdır** butonuna bastığınızda, tarayıcınız A4 veya A3 kağıdına uygun, altın filigranlı özel aile çerçevesi ile çıktıyı hazırlar.
+Yönetici panelindeki **🖨 Soyağacını Yazdır** butonuna bastığınızda dört seçenek çıkar:
+
+- **Genel bakış:** Bütün aile tek A4/A3 sayfada; kardeşler sütun, kuzenler alt alta.
+- **Aile kitapçığı:** Genel bakış ve her kardeş için fotoğraflı bir aile sayfası.
+- **Tek aile:** Seçilen kişinin eşi, çocukları ve torunları.
+- **Ekrandaki görünüm:** Ağacın o anda ekranda açık olan hali.
+
 
 ---
 
